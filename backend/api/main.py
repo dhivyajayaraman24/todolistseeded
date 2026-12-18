@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.auth import router as auth_router
 from api.db import check_database_ready, get_settings
 
 app = FastAPI(
@@ -16,6 +17,8 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
+
+app.include_router(auth_router)
 
 
 def _static_dir() -> Path:

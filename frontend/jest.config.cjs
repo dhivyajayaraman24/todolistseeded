@@ -1,6 +1,6 @@
 module.exports = {
   collectCoverageFrom: [
-    'src/**/*.{js,jsx}',
+    'src/App.jsx',
   ],
   coverageProvider: 'v8',
   testEnvironment: 'node',

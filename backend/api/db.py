@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     app_env: str = Field(default="local", alias="APP_ENV")
     render: str | None = Field(default=None, alias="RENDER")
     render_service_name: str | None = Field(default=None, alias="RENDER_SERVICE_NAME")
+    trusted_origins: str = Field(default="", alias="TRUSTED_ORIGINS")
     static_dir: Path = Field(
         default=Path(__file__).resolve().parents[2] / "frontend" / "dist",
         alias="STATIC_DIR",
