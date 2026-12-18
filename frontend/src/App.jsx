@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import SignIn from './auth/SignIn.jsx';
 import {
@@ -6,6 +6,7 @@ import {
   checkCurrentSession,
 } from './auth/sessionApi.js';
 import { THEME, getInitialTheme } from './appState.js';
+import TaskPage from './tasks/TaskPage.jsx';
 
 const SESSION_STATUS = {
   authenticated: 'authenticated',
@@ -53,25 +54,10 @@ function SunIcon() {
 
 function Workspace({ headingRef, onSessionRejected }) {
   return (
-    <section className="workspace-shell" aria-labelledby="workspace-title">
-      <div>
-        <p className="current-page">Your task list</p>
-        <h1 id="workspace-title" ref={headingRef} tabIndex="-1">
-          Your task list
-        </h1>
-        <p>
-          The authenticated shell is ready. FEAT-001 will replace this heading
-          with the live task list.
-        </p>
-      </div>
-      <button
-        className="secondary-button"
-        onClick={onSessionRejected}
-        type="button"
-      >
-        Clear protected UI
-      </button>
-    </section>
+    <TaskPage
+      headingRef={headingRef}
+      onSessionRejected={onSessionRejected}
+    />
   );
 }
 
@@ -81,15 +67,15 @@ function App() {
   const [sessionNotice, setSessionNotice] = useState('');
   const [theme, setTheme] = useState(getInitialTheme);
 
-  function handleSessionRejected() {
+  const handleSessionRejected = useCallback(() => {
     setSessionStatus(SESSION_STATUS.unauthenticated);
     setSessionNotice('');
-  }
+  }, []);
 
-  function handleAuthenticated() {
+  const handleAuthenticated = useCallback(() => {
     setSessionStatus(SESSION_STATUS.authenticated);
     setSessionNotice('');
-  }
+  }, []);
 
   function toggleTheme() {
     setTheme((currentTheme) => (
@@ -142,7 +128,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">
-        Skip to sign-in
+        Skip to main content
       </a>
       <div className="app-shell">
         <header className="masthead">
