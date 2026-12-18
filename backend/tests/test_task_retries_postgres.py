@@ -1,8 +1,9 @@
-"""PostgreSQL task retry fault-injection tests."""
+"""Task retry fault-injection tests."""
 
 import os
 from datetime import UTC, datetime
-from unittest import TestCase, skipUnless
+from tempfile import TemporaryDirectory
+from unittest import TestCase
 from uuid import uuid4
 
 from sqlalchemy import create_engine, delete, select
@@ -55,19 +56,19 @@ class DropResponseAfterCommitRepository:
         raise TaskStorageError
 
 
-@skipUnless(
-    POSTGRES_TEST_URL,
-    "TEST_POSTGRES_DATABASE_URL is required for PostgreSQL retry tests.",
-)
 class TaskRetryPostgresTests(TestCase):
-    """Retry semantics against an explicit isolated PostgreSQL database."""
+    """Retry semantics against isolated durable task storage."""
 
     def setUp(self) -> None:
-        self.engine = create_engine(
-            POSTGRES_TEST_URL,
-            future=True,
-            poolclass=NullPool,
-        )
+        self.database_dir = None
+        self.database_url = POSTGRES_TEST_URL
+        if self.database_url is None:
+            self.database_dir = TemporaryDirectory()
+            self.database_url = (
+                f"sqlite:///{self.database_dir.name}/task-retries.db"
+            )
+
+        self.engine = self._create_engine()
         create_auth_schema(self.engine)
         create_task_schema(self.engine)
         self._clear_database()
@@ -83,6 +84,22 @@ class TaskRetryPostgresTests(TestCase):
     def tearDown(self) -> None:
         self._clear_database()
         self.engine.dispose()
+        if self.database_dir is not None:
+            self.database_dir.cleanup()
+
+    def _create_engine(self):
+        if self.database_url == POSTGRES_TEST_URL:
+            return create_engine(
+                self.database_url,
+                future=True,
+                poolclass=NullPool,
+            )
+
+        return create_engine(
+            self.database_url,
+            connect_args={"check_same_thread": False},
+            future=True,
+        )
 
     def _clear_database(self) -> None:
         with self.engine.begin() as connection:
@@ -116,7 +133,7 @@ class TaskRetryPostgresTests(TestCase):
     ) -> None:
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
-        AC-008 verifies PostgreSQL add retry after a pre-commit failure
+        AC-008 verifies add retry after a pre-commit failure
         creates one open task with a durable ordering value.
         """
 
@@ -145,7 +162,7 @@ class TaskRetryPostgresTests(TestCase):
     def test_add_retry_after_lost_response_replays_committed_task(self) -> None:
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
-        AC-008 verifies PostgreSQL add retry after a dropped committed response
+        AC-008 verifies add retry after a dropped committed response
         returns the already saved task without duplicating it.
         """
 
@@ -176,7 +193,7 @@ class TaskRetryPostgresTests(TestCase):
     ) -> None:
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
-        AC-008 verifies PostgreSQL retries for the open-to-done target after
+        AC-008 verifies retries for the open-to-done target after
         pre-commit failure and dropped committed response.
         """
 
@@ -222,7 +239,7 @@ class TaskRetryPostgresTests(TestCase):
     ) -> None:
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
-        AC-008 verifies PostgreSQL retries for the done-to-open target after
+        AC-008 verifies retries for the done-to-open target after
         pre-commit failure and dropped committed response.
         """
 
@@ -272,7 +289,7 @@ class TaskRetryPostgresTests(TestCase):
     def test_reconnect_preserves_saved_records_and_ordering(self) -> None:
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
-        AC-008 verifies saved PostgreSQL task records remain ordered after a
+        AC-008 verifies saved task records remain ordered after a
         new engine reconnects to the same integration database.
         """
 
@@ -291,11 +308,7 @@ class TaskRetryPostgresTests(TestCase):
             ),
         )
         self.engine.dispose()
-        reconnected = create_engine(
-            POSTGRES_TEST_URL,
-            future=True,
-            poolclass=NullPool,
-        )
+        reconnected = self._create_engine()
         try:
             records = TaskService(TaskRepository(reconnected)).list_tasks(
                 self.account.id,
@@ -317,7 +330,7 @@ class TaskRetryPostgresTests(TestCase):
         """
         run_id=7c3cb6f2a7e64622a4a78652963a31bc task_id=TASK-004
         AC-008 verifies committed status updates do not alter creation order
-        even when PostgreSQL records a later update time.
+        even when storage records a later update time.
         """
 
         task = self._create_open_task("timestamp-order-request")

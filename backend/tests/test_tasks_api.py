@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from tempfile import TemporaryDirectory
+from unittest import TestCase
 from uuid import uuid4
 
 import pytest
@@ -17,6 +18,7 @@ from api.task_service import TaskService
 from api.tasks import task_service
 
 TASK_FIELDS = {"id", "title", "status", "creation_order"}
+ASSERTIONS = TestCase()
 
 
 @dataclass(frozen=True)
@@ -86,11 +88,11 @@ async def client(api_context):
 
 
 def _assert_no_store_safe_error(response, expected_code: str) -> None:
-    assert response.headers["cache-control"] == "no-store"
-    assert "x-correlation-id" in response.headers
-    assert response.json()["code"] == expected_code
-    assert "owner@example.com" not in response.text
-    assert "https://attacker.example" not in response.text
+    ASSERTIONS.assertEqual(response.headers["cache-control"], "no-store")
+    ASSERTIONS.assertIn("x-correlation-id", response.headers)
+    ASSERTIONS.assertEqual(response.json()["code"], expected_code)
+    ASSERTIONS.assertNotIn("owner@example.com", response.text)
+    ASSERTIONS.assertNotIn("https://attacker.example", response.text)
 
 
 @pytest.mark.anyio
@@ -154,31 +156,53 @@ async def test_request_response_shapes_replay_collision_and_validation(
     )
     list_response = await client.get("/api/tasks")
 
-    assert first_response.status_code == status.HTTP_201_CREATED
-    assert second_response.status_code == status.HTTP_201_CREATED
-    assert set(first_task) == TASK_FIELDS
-    assert first_task["title"] == "First API task"
-    assert first_task["status"] == "open"
-    assert done_response.status_code == status.HTTP_200_OK
-    assert done_response.json()["status"] == "done"
-    assert replay_response.status_code == status.HTTP_200_OK
-    assert replay_response.json()["id"] == first_task["id"]
-    assert replay_response.json()["status"] == "done"
-    assert collision_response.status_code == status.HTTP_409_CONFLICT
-    assert blank_response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-    assert blank_response.json()["field"] == "title"
-    assert (
-        invalid_status_response.status_code
-        == status.HTTP_422_UNPROCESSABLE_ENTITY
+    ASSERTIONS.assertEqual(
+        first_response.status_code,
+        status.HTTP_201_CREATED,
     )
-    assert invalid_status_response.json()["field"] == "status"
-    assert missing_response.status_code == status.HTTP_404_NOT_FOUND
-    assert [task["id"] for task in list_response.json()] == [
-        second_task["id"],
-        first_task["id"],
-    ]
-    assert int(second_task["creation_order"]) > int(
-        first_task["creation_order"],
+    ASSERTIONS.assertEqual(
+        second_response.status_code,
+        status.HTTP_201_CREATED,
+    )
+    ASSERTIONS.assertEqual(set(first_task), TASK_FIELDS)
+    ASSERTIONS.assertEqual(first_task["title"], "First API task")
+    ASSERTIONS.assertEqual(first_task["status"], "open")
+    ASSERTIONS.assertEqual(done_response.status_code, status.HTTP_200_OK)
+    ASSERTIONS.assertEqual(done_response.json()["status"], "done")
+    ASSERTIONS.assertEqual(replay_response.status_code, status.HTTP_200_OK)
+    ASSERTIONS.assertEqual(replay_response.json()["id"], first_task["id"])
+    ASSERTIONS.assertEqual(replay_response.json()["status"], "done")
+    ASSERTIONS.assertEqual(
+        collision_response.status_code,
+        status.HTTP_409_CONFLICT,
+    )
+    ASSERTIONS.assertEqual(
+        blank_response.status_code,
+        status.HTTP_422_UNPROCESSABLE_ENTITY,
+    )
+    ASSERTIONS.assertEqual(blank_response.json()["field"], "title")
+    ASSERTIONS.assertEqual(
+        invalid_status_response.status_code,
+        status.HTTP_422_UNPROCESSABLE_ENTITY,
+    )
+    ASSERTIONS.assertEqual(
+        invalid_status_response.json()["field"],
+        "status",
+    )
+    ASSERTIONS.assertEqual(
+        missing_response.status_code,
+        status.HTTP_404_NOT_FOUND,
+    )
+    ASSERTIONS.assertEqual(
+        [task["id"] for task in list_response.json()],
+        [
+            second_task["id"],
+            first_task["id"],
+        ],
+    )
+    ASSERTIONS.assertGreater(
+        int(second_task["creation_order"]),
+        int(first_task["creation_order"]),
     )
 
 
@@ -239,13 +263,28 @@ async def test_account_scope_missing_sessions_origin_guard_and_safe_headers(
         },
     )
 
-    assert other_list.status_code == status.HTTP_200_OK
-    assert other_list.json() == []
-    assert other_status.status_code == status.HTTP_404_NOT_FOUND
-    assert missing_session.status_code == status.HTTP_401_UNAUTHORIZED
+    ASSERTIONS.assertEqual(other_list.status_code, status.HTTP_200_OK)
+    ASSERTIONS.assertEqual(other_list.json(), [])
+    ASSERTIONS.assertEqual(
+        other_status.status_code,
+        status.HTTP_404_NOT_FOUND,
+    )
+    ASSERTIONS.assertEqual(
+        missing_session.status_code,
+        status.HTTP_401_UNAUTHORIZED,
+    )
     _assert_no_store_safe_error(missing_session, "unauthorized")
-    assert expired_session.status_code == status.HTTP_401_UNAUTHORIZED
+    ASSERTIONS.assertEqual(
+        expired_session.status_code,
+        status.HTTP_401_UNAUTHORIZED,
+    )
     _assert_no_store_safe_error(expired_session, "unauthorized")
-    assert untrusted_origin.status_code == status.HTTP_403_FORBIDDEN
+    ASSERTIONS.assertEqual(
+        untrusted_origin.status_code,
+        status.HTTP_403_FORBIDDEN,
+    )
     _assert_no_store_safe_error(untrusted_origin, "forbidden")
-    assert untrusted_origin.headers["x-correlation-id"] == "safe-correlation-1"
+    ASSERTIONS.assertEqual(
+        untrusted_origin.headers["x-correlation-id"],
+        "safe-correlation-1",
+    )
