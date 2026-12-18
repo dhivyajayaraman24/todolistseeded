@@ -2,13 +2,14 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
 const App = require('../src/App.jsx').default;
-const { THEME, Workspace, getInitialTheme } = require('../src/App.jsx');
+const { Workspace } = require('../src/App.jsx');
+const { THEME, getInitialTheme } = require('../src/appState.js');
 const SignIn = require('../src/auth/SignIn.jsx').default;
 const {
   errorMessageForSession,
   fieldDescribedBy,
   firstInvalidField,
-} = require('../src/auth/SignIn.jsx');
+} = require('../src/auth/signInHelpers.js');
 const {
   SESSION_ERROR_TYPES,
   SessionApiError,
