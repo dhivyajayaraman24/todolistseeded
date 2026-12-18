@@ -62,7 +62,7 @@ function SampleCredentialsCard({ credentials }) {
   );
 }
 
-function errorMessageForSession(error) {
+export function errorMessageForSession(error) {
   if (error?.type === SESSION_ERROR_TYPES.throttled) {
     return 'Too many sign-in attempts. Please wait a moment and try again.';
   }
@@ -74,7 +74,7 @@ function errorMessageForSession(error) {
   return 'Invalid email or password.';
 }
 
-function firstInvalidField(errors) {
+export function firstInvalidField(errors) {
   if (errors.email) {
     return 'email';
   }
@@ -86,7 +86,7 @@ function firstInvalidField(errors) {
   return null;
 }
 
-function fieldDescribedBy(errorId, hasError) {
+export function fieldDescribedBy(errorId, hasError) {
   return hasError ? errorId : undefined;
 }
 

@@ -213,5 +213,5 @@ function App() {
   );
 }
 
-export { Workspace };
+export { THEME, Workspace, getInitialTheme };
 export default App;
