@@ -1,0 +1,488 @@
+:root {
+  --bg: #f7f2fb;
+  --bg-strong: #ffffff;
+  --ink: #1f1830;
+  --muted: #675e76;
+  --panel: #fbf9ff;
+  --panel-strong: #ffffff;
+  --line: #d7cae9;
+  --line-strong: #a990cf;
+  --accent: #6e45a4;
+  --accent-strong: #4b247d;
+  --accent-soft: #ece2fb;
+  --danger: #9f2858;
+  --shadow: 0 24px 70px rgb(69 42 109 / 0.14);
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    Lora, Georgia, "Times New Roman", serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-theme="dark"] {
+  --bg: #171322;
+  --bg-strong: #211a31;
+  --ink: #f7f0ff;
+  --muted: #c9bfd7;
+  --panel: #1d172a;
+  --panel-strong: #261e38;
+  --line: #47385f;
+  --line-strong: #b89ee0;
+  --accent: #c4a2ff;
+  --accent-strong: #e6d5ff;
+  --accent-soft: #35234f;
+  --danger: #ff9abc;
+  --shadow: 0 24px 70px rgb(7 4 13 / 0.46);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+a {
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  background: var(--accent-strong);
+  border-radius: 0 0 8px 0;
+  color: #ffffff;
+  left: 0;
+  padding: 0.75rem 1rem;
+  position: fixed;
+  top: 0;
+  transform: translateY(-120%);
+  transition: transform 160ms ease;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.masthead,
+.shell-footer {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 74rem;
+  width: 100%;
+}
+
+.masthead {
+  padding: 0.5rem 0 1.75rem;
+}
+
+.brand {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.8rem;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.brand strong {
+  display: block;
+  font-family:
+    "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brand small,
+.current-page,
+.panel-kicker,
+.sample-label {
+  color: var(--muted);
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.brand-mark {
+  align-items: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.brand-mark svg {
+  fill: none;
+  height: 1.7rem;
+  stroke: var(--accent-strong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.7rem;
+}
+
+.theme-toggle {
+  align-items: center;
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent-strong);
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.theme-toggle svg {
+  fill: none;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.25rem;
+}
+
+.content-shell {
+  align-self: center;
+  margin: 0 auto;
+  max-width: 74rem;
+  width: 100%;
+}
+
+.signin-grid {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  display: grid;
+  overflow: hidden;
+}
+
+.editorial-panel {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.12), transparent 38%),
+    #57318b;
+  color: #ffffff;
+  display: grid;
+  min-height: 17rem;
+  padding: 1.25rem;
+}
+
+.editorial-panel h2,
+.boot-panel h1,
+.form-heading h1,
+.workspace-shell h1 {
+  font-family:
+    "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 0.98;
+  margin: 0;
+}
+
+.editorial-panel h2 {
+  align-self: end;
+  font-size: clamp(2.3rem, 12vw, 4.9rem);
+  max-width: 9ch;
+}
+
+.panel-kicker {
+  color: #e8dcfb;
+}
+
+.checklist-illustration {
+  align-self: end;
+  display: none;
+  justify-self: end;
+  max-width: 17rem;
+  width: 100%;
+}
+
+.paper-stack {
+  background: #fbf8ff;
+  border: 1px solid rgb(255 255 255 / 0.46);
+  border-radius: 8px;
+  box-shadow: 14px 14px 0 rgb(35 16 65 / 0.28);
+  color: #2f2144;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  transform: rotate(-2deg);
+}
+
+.illustration-row {
+  align-items: center;
+  border-bottom: 1px solid #dfd2ef;
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.35rem 0 0.65rem;
+}
+
+.check-mark {
+  border: 2px solid #6e45a4;
+  border-radius: 5px;
+  height: 1.1rem;
+  position: relative;
+  width: 1.1rem;
+}
+
+.check-mark::after {
+  border-bottom: 2px solid #6e45a4;
+  border-right: 2px solid #6e45a4;
+  content: "";
+  height: 0.55rem;
+  left: 0.32rem;
+  position: absolute;
+  top: 0.02rem;
+  transform: rotate(40deg);
+  width: 0.3rem;
+}
+
+.form-panel {
+  background: var(--panel-strong);
+  padding: 1.25rem;
+}
+
+.form-heading {
+  align-items: center;
+  display: flex;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.form-heading h1,
+.boot-panel h1,
+.workspace-shell h1 {
+  font-size: clamp(2.2rem, 10vw, 4.7rem);
+}
+
+.lock-mark {
+  align-items: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--accent-strong);
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.lock-icon {
+  fill: none;
+  height: 1.55rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.55rem;
+}
+
+.signin-copy,
+.workspace-shell p,
+.service-notice {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.signin-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+
+.field-group {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field-group label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.field-group input {
+  background: var(--bg-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  width: 100%;
+}
+
+.field-group input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-error,
+.form-alert {
+  color: var(--danger);
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.form-alert,
+.service-notice {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.primary-button,
+.secondary-button {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+}
+
+.primary-button {
+  background: var(--accent-strong);
+  border: 1px solid var(--accent-strong);
+  color: #ffffff;
+  width: 100%;
+}
+
+.secondary-button {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--accent-strong);
+}
+
+.sample-card {
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  margin-top: 1.25rem;
+  padding: 1rem;
+}
+
+.sample-card dl {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.75rem 0 0;
+}
+
+.sample-card div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.sample-card dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.sample-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.boot-panel,
+.workspace-shell {
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.workspace-shell {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.shell-footer {
+  color: var(--muted);
+  font-size: 0.92rem;
+  padding: 1.75rem 0 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .app-shell {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .signin-grid {
+    grid-template-columns: minmax(0, 0.88fr) minmax(22rem, 1fr);
+  }
+
+  .editorial-panel,
+  .form-panel {
+    min-height: 35rem;
+    padding: 2rem;
+  }
+
+  .checklist-illustration {
+    display: block;
+  }
+
+  .form-panel {
+    align-content: center;
+    display: grid;
+  }
+
+  .workspace-shell {
+    align-items: end;
+    grid-template-columns: 1fr auto;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-shell {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}

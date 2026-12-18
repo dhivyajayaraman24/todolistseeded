@@ -1,0 +1,50 @@
+{
+  "feature": "FEAT-000 Foundation",
+  "cases": {
+    "case_provisioned_sign_in": {
+      "purpose": "Runtime seeding provides the account used for successful sign-in.",
+      "account_source": "backend_runtime_precondition",
+      "expected_result": "workspace_opens_directly"
+    },
+    "case_missing_email": {
+      "purpose": "Sign-in submission without an email-like value shows inline feedback.",
+      "input_state": "missing_required_contact",
+      "expected_result": "inline_feedback"
+    },
+    "case_malformed_address": {
+      "purpose": "Sign-in submission with a malformed contact value shows inline feedback.",
+      "input_state": "malformed_contact",
+      "expected_result": "inline_feedback"
+    },
+    "case_incorrect_sign_in": {
+      "purpose": "Incorrect sign-in details show a generic failure while leaving Sign in visible.",
+      "input_state": "incorrect_secret",
+      "expected_result": "generic_failure_with_sign_in_visible",
+      "registration_option": "absent"
+    },
+    "case_sample_card_enabled": {
+      "purpose": "The backend permits preview display for the Sample account card.",
+      "preview_display": "enabled",
+      "expected_result": "sample_card_shows_backend_provided_details"
+    },
+    "case_sample_card_disabled": {
+      "purpose": "The backend withholds preview display for the Sample account card.",
+      "preview_display": "disabled",
+      "expected_result": "sample_card_absent"
+    }
+  },
+  "scenarios": {
+    "FAC-001": [
+      "case_provisioned_sign_in"
+    ],
+    "FAC-002": [
+      "case_missing_email",
+      "case_malformed_address",
+      "case_incorrect_sign_in"
+    ],
+    "FAC-003": [
+      "case_sample_card_enabled",
+      "case_sample_card_disabled"
+    ]
+  }
+}
