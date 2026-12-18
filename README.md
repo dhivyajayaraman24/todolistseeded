@@ -124,3 +124,9 @@ environment-specific managed PostgreSQL database. Render runtimes, and any
 PostgreSQL and add `sslmode=require` when the URL does not already specify an
 equivalent TLS mode. If PostgreSQL is configured but unavailable, startup and
 readiness do not fall back to SQLite.
+
+See `docs/deployment-and-recovery.md` for the administrator release evidence:
+isolated acceptance and production services, database TLS and encryption checks,
+backup and restore targets, session revocation after restore, monitoring
+notification drills, safe logging rules, browser restart verification, and the
+required BuildIQ evidence boundaries.
