@@ -31,6 +31,37 @@ pip install -r requirements.txt
 For local preview, omit `DATABASE_URL` and the backend will use
 `backend/local_preview.sqlite3`. Set `DATABASE_URL` when testing PostgreSQL.
 
+## Initial Login Seed
+
+Local preview can provision the first login account without embedding
+credentials in frontend code:
+
+```sh
+cd backend
+SEED_INITIAL_LOGIN=true \
+SEED_ADMIN_EMAIL=preview@example.com \
+SEED_ADMIN_PASSWORD='change-me-locally' \
+SEED_ADMIN_ROLE=administrator \
+python -m api.seed_demo_access
+```
+
+The command creates the sole account only when none exists. Normal reruns leave
+the existing account and password unchanged. Set
+`SEED_ADMIN_FORCE_RESET=true` only when an administrator password reset is
+intended; this uses the reset operation and revokes existing sessions.
+
+When `DATABASE_URL` is absent, the seed uses the local SQLite preview database.
+When `DATABASE_URL` is configured, it seeds that database and does not fall back
+to SQLite on connection or permission failures.
+
+The preview credentials API is available at
+`/api/preview/login-credentials` only for isolated local preview runs with
+`SHOW_LOGIN_CREDENTIALS=true` and the seed credential environment variables set.
+It returns `404` in production, Render-style deployed environments, or when the
+display flag/configuration is absent. Do not enable credential display for
+Render acceptance or production unless the environment is explicitly isolated
+for preview.
+
 ## Development
 
 Run the API:

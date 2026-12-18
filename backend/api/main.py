@@ -9,7 +9,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from api.auth import router as auth_router
-from api.db import check_database_ready, get_settings
+from api.db import DEPLOYED_ENVIRONMENTS, check_database_ready, get_settings
+from api.preview_config import get_preview_credential_settings
+
+NO_STORE_HEADERS = {
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+}
 
 app = FastAPI(
     title="Simple To-Do List",
@@ -44,6 +50,33 @@ def api_health() -> Response:
     """BuildIQ readiness alias for the public health endpoint."""
 
     return health()
+
+
+def _preview_credentials_payload() -> dict[str, str] | None:
+    settings = get_settings()
+    is_deployed = (
+        settings.runtime_environment in DEPLOYED_ENVIRONMENTS
+        or settings.is_render_environment
+    )
+    if is_deployed:
+        return None
+
+    return get_preview_credential_settings().payload()
+
+
+@app.get("/api/preview/login-credentials", include_in_schema=False)
+def preview_login_credentials(response: Response) -> dict[str, str]:
+    """Return isolated local preview credentials when explicitly enabled."""
+
+    response.headers.update(NO_STORE_HEADERS)
+    payload = _preview_credentials_payload()
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            headers=NO_STORE_HEADERS,
+        )
+
+    return payload
 
 
 if (_static_dir() / "assets").is_dir():
