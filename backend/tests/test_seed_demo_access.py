@@ -59,8 +59,8 @@ def _file_database_url(database_path: Path) -> str:
     return f"sqlite:///{database_path}"
 
 
-def _postgres_database_url(credential_value: str) -> str:
-    return f"postgresql+psycopg://user:{credential_value}@db.example/app"
+def _postgres_database_url(secret: str) -> str:
+    return f"postgresql+psycopg://user:{secret}@db.example/app"
 
 
 def _clear_runtime_caches() -> None:
@@ -312,7 +312,7 @@ class SeedDemoAccessTests(TestCase):
 
         password = _credential("postgres", "configured", "secret")
         database_url = _postgres_database_url(
-            _credential("database", "url", "credential"),
+            _credential("postgres", "url", "secret"),
         )
         with patch.dict(
             os.environ,
@@ -437,7 +437,9 @@ class SeedDemoAccessTests(TestCase):
                 ),
                 "APP_ENV": "production",
                 "SHOW_LOGIN_CREDENTIALS": "true",
-                "DATABASE_URL": _postgres_database_url(),
+                "DATABASE_URL": _postgres_database_url(
+                    _credential("production", "url", "secret"),
+                ),
             },
             clear=True,
         ):

@@ -4,12 +4,15 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 const browserGlobals = {
   document: 'readonly',
+  fetch: 'readonly',
   window: 'readonly',
 };
 
 const nodeTestGlobals = {
   __dirname: 'readonly',
+  afterEach: 'readonly',
   expect: 'readonly',
+  jest: 'readonly',
   require: 'readonly',
   test: 'readonly',
 };

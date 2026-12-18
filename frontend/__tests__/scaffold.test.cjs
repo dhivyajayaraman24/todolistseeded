@@ -24,4 +24,5 @@ test('run_id=8880a5ad1fd4497a8ffadc2d539ba940 task_id=TASK-001 AC-001 verifies t
   expect(main).toContain('createRoot');
   expect(main).toContain('<StrictMode>');
   expect(app).toContain('Simple To-Do List');
+  expect(app).toContain('SignIn');
 });
