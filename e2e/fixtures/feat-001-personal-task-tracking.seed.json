@@ -1,0 +1,158 @@
+{
+  "feature": "FEAT-001 Personal Task Tracking",
+  "tasks": [
+    {
+      "id": "task-reply-wholesale-inquiry",
+      "title": "Reply to the wholesale inquiry",
+      "status": "done",
+      "creation_order": "1"
+    },
+    {
+      "id": "task-reconcile-receipts",
+      "title": "Reconcile last week's receipts",
+      "status": "done",
+      "creation_order": "2"
+    },
+    {
+      "id": "task-restock-shipping-labels",
+      "title": "Restock shipping labels",
+      "status": "open",
+      "creation_order": "3"
+    },
+    {
+      "id": "task-confirm-supplier-delivery",
+      "title": "Confirm Friday's supplier delivery",
+      "status": "open",
+      "creation_order": "4"
+    },
+    {
+      "id": "task-send-april-invoices",
+      "title": "Send April invoices",
+      "status": "open",
+      "creation_order": "5"
+    },
+    {
+      "id": "task-call-morgan-catalog",
+      "title": "Call Morgan about the spring catalog",
+      "status": "open",
+      "creation_order": "6"
+    },
+    {
+      "id": "task-pick-up-linens",
+      "title": "Pick up the cleaned table linens",
+      "status": "open",
+      "creation_order": "7"
+    },
+    {
+      "id": "task-schedule-printer-service",
+      "title": "Schedule the May printer service",
+      "status": "open",
+      "creation_order": "8"
+    }
+  ],
+  "scenarios": {
+    "FAC-001": [
+      "task-send-april-invoices",
+      "task-confirm-supplier-delivery",
+      "task-restock-shipping-labels",
+      "task-reconcile-receipts",
+      "task-reply-wholesale-inquiry"
+    ],
+    "FAC-002": [
+      "task-send-april-invoices",
+      "task-confirm-supplier-delivery",
+      "task-restock-shipping-labels",
+      "task-reconcile-receipts",
+      "task-reply-wholesale-inquiry"
+    ],
+    "FAC-003": [
+      "task-call-morgan-catalog"
+    ],
+    "FAC-004": [
+      "task-send-april-invoices",
+      "task-reconcile-receipts",
+      "task-reply-wholesale-inquiry"
+    ],
+    "FAC-005": [
+      "task-pick-up-linens",
+      "task-send-april-invoices",
+      "task-confirm-supplier-delivery",
+      "task-restock-shipping-labels",
+      "task-reconcile-receipts",
+      "task-reply-wholesale-inquiry"
+    ],
+    "FAC-006": [
+      "task-schedule-printer-service"
+    ],
+    "FAC-007": [
+      "task-confirm-supplier-delivery",
+      "task-reconcile-receipts",
+      "task-restock-shipping-labels",
+      "task-reply-wholesale-inquiry"
+    ],
+    "FAC-008": [
+      "task-send-april-invoices",
+      "task-confirm-supplier-delivery",
+      "task-restock-shipping-labels",
+      "task-reconcile-receipts",
+      "task-reply-wholesale-inquiry"
+    ]
+  },
+  "scenario_data": {
+    "empty_sections": {
+      "open_task_ids": [],
+      "done_task_ids": []
+    },
+    "attempted_title_inputs": {
+      "title_only_add": "Call Morgan about the spring catalog",
+      "empty_title": "",
+      "whitespace_title": "   ",
+      "restart_persistence_title": "Pick up the cleaned table linens",
+      "retry_add_title": "Schedule the May printer service"
+    },
+    "controlled_failure_cases": {
+      "unconfirmed_add_keeps_draft": {
+        "title": "Schedule the May printer service",
+        "confirmed_task_ids_before_retry": [
+          "task-send-april-invoices",
+          "task-confirm-supplier-delivery",
+          "task-restock-shipping-labels",
+          "task-reconcile-receipts",
+          "task-reply-wholesale-inquiry"
+        ],
+        "committed_before_confirmation_lost": false
+      },
+      "lost_add_response_after_commit": {
+        "title": "Schedule the May printer service",
+        "committed_task_id": "task-schedule-printer-service"
+      },
+      "unconfirmed_complete_keeps_open": {
+        "task_id": "task-confirm-supplier-delivery",
+        "last_confirmed_status": "open",
+        "retry_status": "done"
+      },
+      "unconfirmed_reopen_keeps_done": {
+        "task_id": "task-reconcile-receipts",
+        "last_confirmed_status": "done",
+        "retry_status": "open"
+      },
+      "lost_complete_response_after_commit": {
+        "task_id": "task-restock-shipping-labels",
+        "committed_status": "done"
+      },
+      "lost_reopen_response_after_commit": {
+        "task_id": "task-reply-wholesale-inquiry",
+        "committed_status": "open"
+      },
+      "failed_first_read_then_retry": {
+        "available_task_ids": [
+          "task-send-april-invoices",
+          "task-confirm-supplier-delivery",
+          "task-restock-shipping-labels",
+          "task-reconcile-receipts",
+          "task-reply-wholesale-inquiry"
+        ]
+      }
+    }
+  }
+}

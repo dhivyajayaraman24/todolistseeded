@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from api.auth import router as auth_router
 from api.db import DEPLOYED_ENVIRONMENTS, check_database_ready, get_settings
 from api.preview_config import get_preview_credential_settings
+from api.tasks import router as tasks_router
 
 NO_STORE_HEADERS = {
     "Cache-Control": "no-store",
@@ -25,6 +26,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(tasks_router)
 
 
 def _static_dir() -> Path:

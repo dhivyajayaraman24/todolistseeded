@@ -1,11 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 import {
-  SESSION_ERROR_TYPES,
   createSession,
   fetchPreviewLoginCredentials,
   validateSignInFields,
 } from './sessionApi.js';
+import {
+  errorMessageForSession,
+  fieldDescribedBy,
+  firstInvalidField,
+} from './signInHelpers.js';
 
 function LockIcon() {
   return (
@@ -60,34 +64,6 @@ function SampleCredentialsCard({ credentials }) {
       </dl>
     </aside>
   );
-}
-
-function errorMessageForSession(error) {
-  if (error?.type === SESSION_ERROR_TYPES.throttled) {
-    return 'Too many sign-in attempts. Please wait a moment and try again.';
-  }
-
-  if (error?.type === SESSION_ERROR_TYPES.service) {
-    return 'The sign-in service is unavailable. Please try again.';
-  }
-
-  return 'Invalid email or password.';
-}
-
-function firstInvalidField(errors) {
-  if (errors.email) {
-    return 'email';
-  }
-
-  if (errors.password) {
-    return 'password';
-  }
-
-  return null;
-}
-
-function fieldDescribedBy(errorId, hasError) {
-  return hasError ? errorId : undefined;
 }
 
 export default function SignIn({
