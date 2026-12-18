@@ -18,6 +18,9 @@ const nodeTestGlobals = {
 };
 
 export default [
+  {
+    ignores: ['dist/**'],
+  },
   js.configs.recommended,
   {
     files: ['src/**/*.{js,jsx}'],
