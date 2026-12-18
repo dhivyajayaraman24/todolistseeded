@@ -5,6 +5,11 @@ separate from functional Gherkin and user acceptance notes. It records the
 operational controls that must be configured, verified, and retained before
 production traffic is enabled.
 
+Functional acceptance setup, representative sample titles, warm timing, KPI
+comparison, and Open-only production handoff are recorded in
+`docs/task-acceptance-and-rollout.md`. Keep those records separate from the
+administrator release evidence in this document.
+
 ## Environment Model
 
 Provision exactly two deployed Render environments:
@@ -66,7 +71,10 @@ Provisioning:
 
 1. Deploy the acceptance service and database first.
 2. Apply migrations in acceptance.
-3. Seed or create the sample account with sample Open and Done tasks.
+3. Create or reset the sample account for acceptance. Create the sample Open
+   and Done tasks through the task workflow or protected task API, using the
+   known ordering in `docs/task-acceptance-and-rollout.md`; do not bundle sample
+   tasks into application credential seeding or production data.
 4. Verify `/health` and `/api/health` return ready without exposing internal
    details.
 5. Deploy the production service and database separately.
@@ -97,7 +105,9 @@ of Render database plan intended for production.
 Drill setup:
 
 1. Create a known acceptance state with a sample account, Open tasks, Done
-   tasks, and at least one recent authentication audit event.
+   tasks, and at least one recent authentication audit event. Use the known
+   sample task state from `docs/task-acceptance-and-rollout.md` when the drill
+   supports release verification.
 2. Record the current timestamp, latest known backup or recovery point, and task
    counts by status.
 3. Simulate database loss or restore into a replacement acceptance database
@@ -163,7 +173,8 @@ of silently chosen:
 ## Browser Restart Verification
 
 The session cookie is intentionally nonpersistent. Before release, verify the
-actual intended browser and profile:
+actual intended browser and profile as part of acceptance on the intended
+device:
 
 1. Sign in to the acceptance environment.
 2. Confirm the task list is visible.
@@ -174,7 +185,8 @@ actual intended browser and profile:
 If browser session restore keeps session cookies, either configure the intended
 browser/profile to discard them on exit or record the explicit product and
 security decision that accepts the behavior. Keep this evidence with operational
-release records, not with functional Gherkin.
+release records and reference the resolution from the functional saved-list
+check in `docs/task-acceptance-and-rollout.md`.
 
 ## BuildIQ And Release Evidence
 
@@ -193,12 +205,20 @@ administrator release record should prove deployment isolation, secrets handling
 TLS/encryption verification, restore capability, notification delivery, logging
 safety, and browser restart behavior.
 
+Do not mix warm browser timing, KPI comparison, or production Open-only
+re-entry records into the BuildIQ evidence packet. Those belong in the
+acceptance and rollout checklist.
+
 ## Release Checklist
 
 - Acceptance and production use separate Render web services.
 - Acceptance and production use separate PostgreSQL databases.
 - Acceptance contains only sample data.
+- Acceptance sample Open and Done tasks are created through the task workflow or
+  protected API, with known creation order, independent of credential seeding.
 - Production account credentials are provisioned through the administrator path.
+- Production receives only manually re-entered Open titles after reconciliation
+  with the current tracker; Done comparison tasks stay out of production.
 - Migrations are applied in both environments.
 - Backend secrets are configured separately per environment.
 - HTTPS is enabled for public traffic.
@@ -215,3 +235,5 @@ safety, and browser restart behavior.
   recorded.
 - Intended browser restart behavior is verified.
 - BuildIQ checks are captured separately from functional Gherkin.
+- Functional acceptance, warm timing, KPI comparison, recovery drill evidence,
+  alert evidence, and production handoff are stored in their separate packets.
