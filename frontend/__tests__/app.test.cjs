@@ -2,10 +2,16 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
 const App = require('../src/App.jsx').default;
-const { Workspace } = require('../src/App.jsx');
+const { THEME, Workspace, getInitialTheme } = require('../src/App.jsx');
 const SignIn = require('../src/auth/SignIn.jsx').default;
 const {
+  errorMessageForSession,
+  fieldDescribedBy,
+  firstInvalidField,
+} = require('../src/auth/SignIn.jsx');
+const {
   SESSION_ERROR_TYPES,
+  SessionApiError,
   checkCurrentSession,
   createSession,
   fetchPreviewLoginCredentials,
@@ -14,6 +20,7 @@ const {
 
 afterEach(() => {
   delete global.fetch;
+  delete global.window;
 });
 
 /**
@@ -234,6 +241,80 @@ test('run_id=8880a5ad1fd4497a8ffadc2d539ba940 task_id=TASK-004 AC-011 ignores in
 
   await expect(fetchPreviewLoginCredentials()).resolves.toBeNull();
   await expect(fetchPreviewLoginCredentials()).resolves.toBeNull();
+});
+
+test('classifies additional session and preview response branches', async () => {
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({ status: 503 })
+    .mockRejectedValueOnce(new Error('session unavailable'))
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        email: 'sample@example.com',
+        password: 'preview-pass',
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => null,
+    });
+
+  await expect(checkCurrentSession()).rejects.toMatchObject({
+    type: SESSION_ERROR_TYPES.service,
+    status: 503,
+  });
+  await expect(checkCurrentSession()).rejects.toMatchObject({
+    type: SESSION_ERROR_TYPES.service,
+    status: 0,
+  });
+  await expect(fetchPreviewLoginCredentials()).resolves.toEqual({
+    email: 'sample@example.com',
+    password: 'preview-pass',
+    role: '',
+  });
+  await expect(fetchPreviewLoginCredentials()).resolves.toBeNull();
+});
+
+test('covers sign-in helper branch behavior', () => {
+  expect(firstInvalidField({ email: 'Required.' })).toBe('email');
+  expect(firstInvalidField({ password: 'Required.' })).toBe('password');
+  expect(firstInvalidField({})).toBeNull();
+  expect(fieldDescribedBy('email-error', true)).toBe('email-error');
+  expect(fieldDescribedBy('email-error', false)).toBeUndefined();
+  expect(errorMessageForSession(
+    new SessionApiError('wait', SESSION_ERROR_TYPES.throttled, 429),
+  )).toBe('Too many sign-in attempts. Please wait a moment and try again.');
+  expect(errorMessageForSession(
+    new SessionApiError('down', SESSION_ERROR_TYPES.service, 503),
+  )).toBe('The sign-in service is unavailable. Please try again.');
+  expect(errorMessageForSession(
+    new SessionApiError('bad', SESSION_ERROR_TYPES.invalidCredentials, 401),
+  )).toBe('Invalid email or password.');
+});
+
+test('covers theme preference and sample credential role branches', () => {
+  global.window = {
+    matchMedia: jest.fn().mockReturnValue({ matches: true }),
+  };
+
+  const app = renderToStaticMarkup(React.createElement(App));
+  const withoutRole = renderToStaticMarkup(
+    React.createElement(SignIn, {
+      initialPreviewCredentials: {
+        email: 'sample@example.com',
+        password: 'preview-pass',
+        role: '',
+      },
+      onAuthenticated: jest.fn(),
+    }),
+  );
+
+  expect(getInitialTheme()).toBe(THEME.dark);
+  expect(app).toContain('Switch to light mode');
+  expect(withoutRole).toContain('Sample account');
+  expect(withoutRole).not.toContain('<dt>Role</dt>');
 });
 
 test('run_id=8880a5ad1fd4497a8ffadc2d539ba940 task_id=TASK-004 verifies shell landmarks remain present during bootstrap', () => {
