@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Annotated
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+from starlette.responses import Response as StarletteResponse
 
 from api.auth import CurrentAccount, trusted_origin
 from api.task_service import (
@@ -18,26 +24,215 @@ from api.task_service import (
     TaskStorageError,
 )
 
-router = APIRouter(prefix="/api/tasks", tags=["tasks"])
+NO_STORE_HEADERS = {
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+}
+CORRELATION_ID_HEADER = "X-Correlation-ID"
+
+
+class TaskAPIRoute(APIRoute):
+    """Apply task API cache and safe-error contracts consistently."""
+
+    def get_route_handler(
+        self,
+    ) -> Callable[[Request], Awaitable[StarletteResponse]]:
+        original_handler = super().get_route_handler()
+
+        async def route_handler(request: Request) -> StarletteResponse:
+            correlation_id = _correlation_id(request)
+            try:
+                response = await original_handler(request)
+            except RequestValidationError as exc:
+                return _validation_response(exc, correlation_id)
+            except HTTPException as exc:
+                return _http_error_response(exc, correlation_id)
+
+            _set_contract_headers(response, correlation_id)
+            return response
+
+        return route_handler
+
+
+router = APIRouter(
+    prefix="/api/tasks",
+    route_class=TaskAPIRoute,
+    tags=["tasks"],
+)
+
+
+def _correlation_id(request: Request) -> str:
+    value = request.headers.get(CORRELATION_ID_HEADER)
+    if value is None:
+        return uuid4().hex
+
+    stripped = value.strip()
+    if not stripped or len(stripped) > 128:
+        return uuid4().hex
+
+    allowed = set(
+        "abcdefghijklmnopqrstuvwxyz"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "0123456789"
+        "-_.",
+    )
+    if any(character not in allowed for character in stripped):
+        return uuid4().hex
+
+    return stripped
+
+
+def _set_contract_headers(
+    response: StarletteResponse,
+    correlation_id: str,
+) -> None:
+    response.headers.update(NO_STORE_HEADERS)
+    response.headers[CORRELATION_ID_HEADER] = correlation_id
+
+
+def _safe_error(
+    *,
+    code: str,
+    message: str,
+    field: str | None = None,
+) -> dict[str, str]:
+    payload = {
+        "code": code,
+        "message": message,
+    }
+    if field is not None:
+        payload["field"] = field
+
+    return payload
+
+
+def _validation_error_for_field(field: str | None) -> dict[str, str]:
+    if field == "title":
+        return _safe_error(
+            code="validation_error",
+            field="title",
+            message="Enter a task title.",
+        )
+    if field == "status":
+        return _safe_error(
+            code="validation_error",
+            field="status",
+            message="Choose open or done.",
+        )
+    if field == "creation_request_id":
+        return _safe_error(
+            code="validation_error",
+            field="creation_request_id",
+            message="Provide a creation request id.",
+        )
+
+    return _safe_error(
+        code="validation_error",
+        message="Provide a valid JSON request body.",
+    )
+
+
+def _validation_response(
+    exc: RequestValidationError,
+    correlation_id: str,
+) -> JSONResponse:
+    field = None
+    for error in exc.errors():
+        loc = error.get("loc", ())
+        if isinstance(loc, (list, tuple)) and len(loc) > 1:
+            candidate = loc[-1]
+            if isinstance(candidate, str):
+                field = candidate
+                break
+
+    return _contract_json_response(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content=_validation_error_for_field(field),
+        correlation_id=correlation_id,
+    )
+
+
+def _http_error_response(
+    exc: HTTPException,
+    correlation_id: str,
+) -> JSONResponse:
+    if isinstance(exc.detail, dict):
+        content = exc.detail
+    elif exc.status_code == status.HTTP_401_UNAUTHORIZED:
+        content = _safe_error(
+            code="unauthorized",
+            message="Sign in to continue.",
+        )
+    elif exc.status_code == status.HTTP_403_FORBIDDEN:
+        content = _safe_error(
+            code="forbidden",
+            message="Request origin is not allowed.",
+        )
+    elif exc.status_code == status.HTTP_404_NOT_FOUND:
+        content = _safe_error(
+            code="not_found",
+            message="Task was not found.",
+        )
+    elif exc.status_code == status.HTTP_409_CONFLICT:
+        content = _safe_error(
+            code="conflict",
+            message="Creation request already used.",
+        )
+    elif exc.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY:
+        content = _safe_error(
+            code="validation_error",
+            message="Provide a valid JSON request body.",
+        )
+    elif exc.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
+        content = _safe_error(
+            code="persistence_error",
+            message="Please retry.",
+        )
+    else:
+        content = _safe_error(
+            code="request_error",
+            message="Request could not be completed.",
+        )
+
+    return _contract_json_response(
+        status_code=exc.status_code,
+        content=content,
+        correlation_id=correlation_id,
+        headers=exc.headers,
+    )
+
+
+def _contract_json_response(
+    *,
+    status_code: int,
+    content: dict[str, str],
+    correlation_id: str,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
+    response_headers = dict(headers or {})
+    response_headers.update(NO_STORE_HEADERS)
+    response_headers[CORRELATION_ID_HEADER] = correlation_id
+    return JSONResponse(
+        status_code=status_code,
+        content=content,
+        headers=response_headers,
+    )
 
 
 def _service_unavailable() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Task storage is unavailable.",
+        detail=_safe_error(
+            code="persistence_error",
+            message="Please retry.",
+        ),
     )
 
 
 def _blank_title_error() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        detail=[
-            {
-                "loc": ["body", "title"],
-                "msg": "Title cannot be blank.",
-                "type": "value_error",
-            },
-        ],
+        detail=_validation_error_for_field("title"),
     )
 
 
@@ -87,7 +282,10 @@ def create_task(
     except TaskCreationConflict as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Creation request id already exists for another title.",
+            detail=_safe_error(
+                code="conflict",
+                message="Creation request already used.",
+            ),
         ) from exc
     except TaskStorageError as exc:
         raise _service_unavailable() from exc

@@ -5,16 +5,12 @@ import {
   SESSION_ERROR_TYPES,
   checkCurrentSession,
 } from './auth/sessionApi.js';
+import { THEME, getInitialTheme } from './appState.js';
 
 const SESSION_STATUS = {
   authenticated: 'authenticated',
   checking: 'checking',
   unauthenticated: 'unauthenticated',
-};
-
-const THEME = {
-  dark: 'dark',
-  light: 'light',
 };
 
 function ChecklistLogo() {
@@ -77,18 +73,6 @@ function Workspace({ headingRef, onSessionRejected }) {
       </button>
     </section>
   );
-}
-
-function getInitialTheme() {
-  if (
-    typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
-    return THEME.dark;
-  }
-
-  return THEME.light;
 }
 
 function App() {
@@ -213,5 +197,5 @@ function App() {
   );
 }
 
-export { THEME, Workspace, getInitialTheme };
+export { Workspace };
 export default App;
